@@ -1078,6 +1078,38 @@ body{background:#FBF8F2}
 .xl-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px;font-size:12.5px;color:var(--ink-soft)}
 .xl-foot .btn-action:disabled{opacity:.5;cursor:default}
 @media(max-width:480px){.xl-opts{grid-template-columns:1fr}}
+
+
+/* ===== Quick Date-Range Registration ===== */
+.rg-range{margin-top:12px;padding:11px 12px;border-radius:11px;background:#FFF8EB;border:1px solid #F1DFBE}
+.rg-range .rr-title{font-size:11.5px;font-weight:800;color:#7A4E00;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.rg-range .rr-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rg-range select{border:1.5px solid #EBDDC6;background:#fff;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;font-weight:700;color:#1F2430}
+.rg-range .rr-btn{border:1.5px solid #EBDDC6;background:#fff;color:#1F2430;border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+.rg-range .rr-btn:hover{border-color:#F5A300;background:#FFF1CE}
+.rg-range .rr-btn.pri{background:#D2202B;border-color:#D2202B;color:#fff}
+.rg-range .rr-btn.pri:hover{background:#A81720}
+.rg-range .rr-btn.e{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.rg-range .rr-btn.m{background:#DBEAFE;border-color:#60A5FA;color:#1E40AF}
+.rg-range .rr-hint{font-size:11px;color:#6B5B4C;margin-top:6px;line-height:1.4}
+
+/* ===== Quick Delete Roster ===== */
+.btn-action.danger{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+.btn-action.danger:hover{background:#FEE2E2;border-color:#F87171}
+.btn-action.danger-solid{background:#DC2626;border-color:#DC2626;color:#fff}
+.btn-action.danger-solid:hover{background:#B91C1C}
+#deleteRosterModal .modal{max-width:520px;width:95vw;padding:20px 22px}
+.del-tabs{display:flex;gap:6px;margin:12px 0;background:var(--sun,#f9f3e6);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.del-tabs button{flex:1;border:none;background:transparent;font:inherit;font-size:12px;font-weight:700;padding:8px 6px;border-radius:8px;cursor:pointer;color:var(--ink-soft)}
+.del-tabs button.active{background:var(--paper);color:#B91C1C;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.del-list{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
+.del-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.del-row:hover{background:rgba(245,163,0,.08)}
+.del-row input{accent-color:#DC2626;width:15px;height:15px;cursor:pointer}
+.del-row .del-badge{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--sun);color:var(--ink-soft)}
+.del-warn{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.5}
+.del-ok-note{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:10px;padding:10px 12px;font-size:12px;margin-top:8px;line-height:1.45}
+
 </style>
 </head>
 <body>
@@ -1153,6 +1185,7 @@ body{background:#FBF8F2}
   </div>
   <button type="button" class="btn-action primary" id="btnLoadGh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg> Tải lịch</button>
   <button type="button" class="btn-action" id="btnSaveGh" title="Cần khóa truy cập máy chủ để lưu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg> Lưu lịch </button>
+  <button type="button" class="btn-action danger" id="btnDeleteRoster" title="Xóa nhanh lịch (toàn bộ tháng / theo vị trí / cá nhân) và tự động cập nhật GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg> Xóa lịch</button>
   <input type="file" id="fileExcel" accept=".xlsx,.xls" hidden>
   <button type="button" class="btn-action" id="btnTemplate" title="Tải mẫu Excel theo tháng đang chọn (kỳ 26→25, đúng số ngày tháng)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 15v-6"/><path d="M9 12l3 3 3-3"/></svg> Mẫu Excel</button>
   <button type="button" class="btn-action" id="btnExport" title="Xuất lịch ra Excel: chọn tất cả hoặc từng vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Xuất Excel</span></button>
@@ -1267,7 +1300,7 @@ function refreshAuthUI(){
       btnMaint.title = 'Bật bảo trì — người khác chỉ xem / thấy thông báo bảo trì';
     }
   }
-  ['btnSaveGh','btnUpload','btnToken','btnTemplate'].forEach(id=>{
+  ['btnSaveGh','btnUpload','btnToken','btnTemplate','btnDeleteRoster'].forEach(id=>{
     const el=document.getElementById(id);
     if(el) el.style.display = canEdit ? '' : 'none';
   });
@@ -2774,7 +2807,7 @@ function updateSyncUI(){
   if(!pill || !titleEl || !subEl) return;
   const locked = isGhBusy();
   document.body.classList.toggle('gh-locked', locked);
-  ['btnSaveGh','btnUpload','btnLoadGh','btnTemplate'].forEach(id=>{
+  ['btnSaveGh','btnUpload','btnLoadGh','btnTemplate','btnDeleteRoster'].forEach(id=>{
     const el=document.getElementById(id);
     if(!el) return;
     // Load luôn cho phép khi remoteNewer / remoteBusy (để tải bản mới); chỉ chặn khi đang PUT local
@@ -3311,17 +3344,88 @@ function offCancel(date){
 /** Xếp auto: C9 đều → E đến target → HC bù; sau E ngày hôm sau OFF */
 
 /** ≥4 người: mỗi ngày ít nhất 1 M + 1 E; E hôm nay thì mai không M; chỉ còn 1 người rảnh → C9; người thiếu giờ được thêm ca M */
+/** Tách nguyện vọng ca theo khoảng (≥4 ngày liên tiếp cùng loại M/E/C9/HC) thành ƯU TIÊN MỀM (pref)
+ *  để hệ thống xếp ngẫu nhiên trước (có xen kẽ nghỉ, VD: 1 E, 2 E, 3 E, 4 OFF, 5 OFF, 6 E…) rồi mới xếp người còn lại.
+ *  Nghỉ (OFF/SN/NL/P) và nguyện vọng lẻ 1–3 ngày vẫn giữ khóa cứng (fixed). */
+function offSplitFixedAndPref(ids, regs, D){
+  const fixed={}, pref={};
+  const WISH = {M:1, E:1, C9:1, HC:1};
+  ids.forEach(id=>{ fixed[id]={}; pref[id]={}; });
+  regs.forEach(r=>{
+    const i=DAYS.findIndex((_,x)=>offIso(x)===r.date);
+    if(i>=0 && fixed[r.id]) fixed[r.id][i]=r.type;
+  });
+  ids.forEach(id=>{
+    let i=0;
+    while(i<D){
+      const t=fixed[id][i];
+      if(!t || !WISH[t]){ i++; continue; }
+      let j=i+1;
+      while(j<D && fixed[id][j]===t) j++;
+      if(j-i >= 4){
+        for(let k=i;k<j;k++){ pref[id][k]=t; delete fixed[id][k]; }
+      }
+      i=j;
+    }
+  });
+  return {fixed, pref};
+}
+
+/** Xếp ngẫu nhiên TRƯỚC cho những người có khoảng nguyện vọng ca mềm (VD: E từ ngày 1→15) */
+function offPreScheduleSoftPrefs(ids, fixed, pref, out, st, D, put, isW, jit, targetH){
+  const wishIds = ids.filter(id=>Object.keys(pref[id]||{}).length>0);
+  if(!wishIds.length) return;
+  wishIds.forEach((id, wIdx)=>{
+    let i=0;
+    while(i<D){
+      const t=pref[id][i];
+      if(!t){ i++; continue; }
+      let j=i+1;
+      while(j<D && pref[id][j]===t) j++;
+      // Khối [i .. j-1] đều ưu tiên ca t: xếp ngẫu nhiên cụm làm 2–4 ngày, nghỉ 1–2 ngày
+      let cur=i, blockIdx=0;
+      while(cur<j){
+        // Độ dài cụm làm ngẫu nhiên: 2, 3 hoặc 4 ngày (phụ thuộc offSeed để «Xếp lại» đổi mẫu mới)
+        const rWork = jit(id, cur, 'wlen'+blockIdx);
+        const workLen = rWork < 0.30 ? 2 : (rWork < 0.72 ? 3 : 4);
+        for(let k=0; k<workLen && cur<j; k++, cur++){
+          if(fixed[id][cur] || out[id][cur]) continue;
+          const hCost = (typeof SHIFT_HOURS!=='undefined' && SHIFT_HOURS[t]) ? SHIFT_HOURS[t] : 8;
+          if(st[id].h + hCost > targetH + 8) continue;
+          if(t==='M' && cur>0 && out[id][cur-1]==='E') continue;
+          // Kiểm tra không quá 6 ngày làm liên tiếp
+          let cons=0;
+          for(let p=cur-1; p>=0 && isW(out[id][p]); p--) cons++;
+          if(cons>=6) break;
+          put(id, cur, t);
+          fixed[id][cur] = t; // khóa lại để bước xếp người còn lại không ghi đè
+        }
+        // Nghỉ xen kẽ ngẫu nhiên 1 hoặc 2 ngày
+        const rOff = jit(id, cur, 'olen'+blockIdx);
+        const offLen = rOff < 0.45 ? 2 : 1;
+        for(let k=0; k<offLen && cur<j; k++, cur++){
+          if(fixed[id][cur] || out[id][cur]) continue;
+          fixed[id][cur] = 'OFF'; // giữ ngày nghỉ trong khối này để không bị nhét ca khác vào
+        }
+        blockIdx++;
+      }
+      i=j;
+    }
+  });
+}
+
 function offAutoPlanMulti(){
   const people=offPeople(), D=DAYS.length, regs=getOffRegs(), n=people.length;
-  const ids=people.map(empKey), fixed={}, st={}, out={}, warns=[], hol=new Set(HOL_IDX);
-  ids.forEach(id=>{ fixed[id]={}; st[id]={h:0,consec:0,last:'',d:0,c:{M:0,E:0,C9:0}}; out[id]=new Array(D).fill(''); });
-  regs.forEach(r=>{ const i=DAYS.findIndex((_,x)=>offIso(x)===r.date); if(i>=0&&fixed[r.id]) fixed[r.id][i]=r.type; });
+  const ids=people.map(empKey), st={}, out={}, warns=[], hol=new Set(HOL_IDX);
+  const {fixed, pref}=offSplitFixedAndPref(ids, regs, D);
+  ids.forEach(id=>{ st[id]={h:0,consec:0,last:'',d:0,c:{M:0,E:0,C9:0}}; out[id]=new Array(D).fill(''); });
   const isW=c=>c==='M'||c==='E'||c==='C9'||c==='HC';
   const put=(id,i,c)=>{ out[id][i]=c; const s2=st[id]; if(isW(c)){ s2.consec++; s2.d++; s2.c[c]=(s2.c[c]||0)+1; } else s2.consec=0; s2.last=c; s2.h+=SHIFT_HOURS[c]||0; };
-  const jit=(id,i,t)=>{ if(!offSeed) return 0; let h=2166136261; const str=id+'|'+i+'|'+t+'|'+offSeed; for(let c=0;c<str.length;c++){ h^=str.charCodeAt(c); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; };
+  const jit=(id,i,t)=>{ let h=2166136261; const str=id+'|'+i+'|'+t+'|'+(offSeed||1); for(let c=0;c<str.length;c++){ h^=str.charCodeAt(c); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; };
+  offPreScheduleSoftPrefs(ids, fixed, pref, out, st, D, put, isW, jit, TARGET_HOURS);
   for(let i=0;i<D;i++){
     const exp=TARGET_HOURS*(i+1)/D, lbl=DAYS[i][0]+'/'+DAYS[i][2], avail=[];
-    ids.forEach(id=>{ const f=fixed[id][i]; if(f) put(id,i,f==='OFF'?'':f); else avail.push(id); });   // OFF/SN/NL/P hoặc ca người đó xin (M/E/C9/HC) giữ nguyên
+    ids.forEach(id=>{ if(out[id][i]) return; const f=fixed[id][i]; if(f) put(id,i,f==='OFF'?'':f); else avail.push(id); });   // OFF/SN/NL/P hoặc ca đã xếp trước giữ nguyên
     const score=(id,t)=>(st[id].h-exp)/12+2.5*st[id].c[t]+jit(id,i,t)*1.5;
     const used=new Set();
     const fx=ids.filter(id=>['M','E','C9','HC'].indexOf(fixed[id][i])>=0);
@@ -3374,13 +3478,13 @@ function offAutoPlan(){
   const people=offPeople(), D=DAYS.length, regs=getOffRegs(), n=people.length;
   const targetH = TARGET_HOURS;
   const WORK = ['HC','C9','M','E'];
-  const fixed={}, st={}, out={}, warns=[];
+  const ids0=people.map(empKey), st={}, out={}, warns=[];
+  const {fixed, pref}=offSplitFixedAndPref(ids0, regs, D);
   people.forEach(e=>{
     const k=empKey(e);
-    fixed[k]={}; st[k]={h:0,consec:0,last:'',d:0,c:{HC:0,C9:0,M:0,E:0}};
+    st[k]={h:0,consec:0,last:'',d:0,c:{HC:0,C9:0,M:0,E:0}};
     out[k]=new Array(D).fill('');
   });
-  regs.forEach(r=>{ const i=DAYS.findIndex((_,x)=>offIso(x)===r.date); if(i>=0&&fixed[r.id]) fixed[r.id][i]=r.type; });
   const hol=new Set(HOL_IDX);
   const hrsOf=code=>SHIFT_HOURS[code]||0;
   const isWork=c=>WORK.indexOf(c)>=0;
@@ -3390,9 +3494,12 @@ function offAutoPlan(){
     else { s.consec=0; s.last=code||''; }
     s.h+=hrsOf(code);
   };
+  const jitPre=(id,i,t)=>{ let h=2166136261; const str=id+'|'+i+'|'+t+'|'+(offSeed||1); for(let c=0;c<str.length;c++){ h^=str.charCodeAt(c); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; };
+  offPreScheduleSoftPrefs(ids0, fixed, pref, out, st, D, put, isWork, jitPre, targetH);
   for(let i=0;i<D;i++){
     people.forEach(e=>{
-      const id=empKey(e), f=fixed[id][i];
+      const id=empKey(e); if(out[id][i]) return;
+      const f=fixed[id][i];
       if(f) put(id,i,f==='OFF'?'':f);   // OFF/SN/NL/P hoặc ca người đó xin (M/E/C9/HC)
     });
   }
@@ -4126,14 +4233,18 @@ function regRender(){
     const legend='<div class="rg-people">'+people.map((e,k)=>'<span class="'+(empKey(e)===regMe?'me':'')+'"><i class="av ok" style="--c:'+REG_AV[k%REG_AV.length]+'">'+regIni(e.name)+'</i>'+offShort(e.name)+'</span>').join('')+'</div>';
     body='<section class="rg-card"><div class="rg-ctl"><label class="rg-f"><span>Bạn là</span><select id="regMe"'+(regLock?' disabled':'')+'><option value="">— chọn tên —</option>'+people.map(e=>'<option value="'+empKey(e)+'"'+(empKey(e)===regMe?' selected':'')+'>'+e.name+'</option>').join('')+'</select></label>'
      +'</div><div class="rg-type"><span class="rg-lab">Bạn muốn đăng ký gì?</span>'+offTypePicker(regType)+'<p class="tp-hint">'+offHint(regType,max,people.length)+'</p>'+(offAllowed().length<8?'<p class="tp-warn">Máy chủ đăng ký off đang là bản cũ nên tạm chỉ đăng ký được OFF và SN. Hãy báo admin cập nhật.</p>':'')+'</div>'
-     +legend+'</section>'
+     +(function(){const fDef=window._regRF||days[0].iso, tDef=window._regRT||days[days.length-1].iso;const opts=(sel)=>days.map(d=>'<option value="'+d.iso+'"'+(d.iso===sel?' selected':'')+'>'+String(d.d).padStart(2,'0')+'/'+String(d.m).padStart(2,'0')+' ('+d.wk+')</option>').join('');return '<div class="rg-range">'+'<div class="rr-title"><span>Chọn nhanh theo khoảng ngày / nguyên tháng</span><span style="display:flex;gap:5px;flex-wrap:wrap">'+'<button type="button" class="rr-btn m" data-act="presetM">Sáng nguyên tháng (M)</button>'+'<button type="button" class="rr-btn e" data-act="presetE">Tối/Đêm nguyên tháng (E)</button>'+'</span></div>'+'<div class="rr-row"><span style="font-size:11.5px;color:#6B5B4C;font-weight:700">Từ</span><select id="regRangeFrom">'+opts(fDef)+'</select>'+'<span style="font-size:11.5px;color:#6B5B4C;font-weight:700">đến</span><select id="regRangeTo">'+opts(tDef)+'</select>'+'<button type="button" class="rr-btn pri" data-act="applyrange">Áp dụng ca '+regType+'</button>'+'<button type="button" class="rr-btn" data-act="clearrange">Bỏ khoảng này</button></div>'+'<div class="rr-hint">Ví dụ chọn ca <b>E</b> từ ngày <b>01</b> đến <b>15</b>: khi bấm <b>Xếp lịch thử</b>, hệ thống sẽ <b>xếp ngẫu nhiên trước</b> cho bạn đúng ca <b>E</b> trong khoảng 01 → 15 có xen kẽ ngày nghỉ (VD: <i>1 E, 2 E, 3 E, 4 OFF, 5 OFF, 6 E…</i>), rồi mới xếp cho các nhân viên còn lại.</div>'+'</div>';})()+legend+'</section>'
      +'<div class="rg-note '+(regMsg?regMsg.type:'hint')+'">'+(regMsg?regMsg.msg:'Mỗi ngày tối đa <b>'+max+'/'+people.length+'</b> người off · vòng nét đứt = chờ duyệt, nền đặc = đã duyệt.')+'</div>'
      +'<section class="rg-cal"><div class="rg-wk">'+['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<span'+(x==='CN'?' class="sun"':'')+'>'+x+'</span>').join('')+'</div><div class="rg-grid">'+cells+'</div></section>'
      +(regLive()?'<div class="rg-bar"><div><b>'+n+'</b> ngày đã giữ chỗ · tự lưu</div><button type="button" class="rg-btn primary" data-act="finish"'+(regBusy||regInflight>0||!regMe?' disabled':'')+'>'+(regBusy||regInflight>0?'Đang lưu…':'Hoàn tất')+'</button></div>':'<div class="rg-bar"><div><b>'+n+'</b> ngày đã chọn</div><button type="button" class="rg-btn primary" data-act="submit"'+(regBusy||!regMe?' disabled':'')+'>'+(regBusy?'Đang gửi…':'Gửi đăng ký')+'</button></div>');
   }
   el.innerHTML=head+body;
 }
-function regChange(e){ if(e.target.id==='regMe'){ regMe=e.target.value; try{ localStorage.setItem('offMe',regMe); }catch(x){} regMsg=null; regPickMine(); regRender(); } }
+function regChange(e){
+  if(e.target.id==='regMe'){ regMe=e.target.value; try{ localStorage.setItem('offMe',regMe); }catch(x){} regMsg=null; regPickMine(); regRender(); }
+  else if(e.target.id==='regRangeFrom'){ window._regRF=e.target.value; }
+  else if(e.target.id==='regRangeTo'){ window._regRT=e.target.value; }
+}
 function regClick(ev){
   const b=ev.target.closest('button'); if(!b) return;
   if(b.classList.contains('rc')){
@@ -4155,7 +4266,90 @@ function regClick(ev){
   else if(a==='finish'){ regDone={title:'Đã lưu đăng ký',text:'Đăng ký của bạn đã lưu trực tiếp — admin thấy ngay trong mục Đăng ký off. Mở lại link để sửa trước khi chốt lịch.'}; regRender(); }
   else if(a==='again'){ regDone=null; regLoaded=false; regLoading=false; regLoad(); regRender(); }
   else if(a==='sendlink'&&regDone&&regDone.link) offShareSheet(regDone.link,'Gửi phiếu cho admin','Phiếu đăng ký off của bạn',regDone.share);
+  else if(a==='applyrange'){
+    const fEl=document.getElementById('regRangeFrom'), tEl=document.getElementById('regRangeTo');
+    regApplyRange(fEl?fEl.value:'', tEl?tEl.value:'', regType, 'hold');
+  }
+  else if(a==='clearrange'){
+    const fEl=document.getElementById('regRangeFrom'), tEl=document.getElementById('regRangeTo');
+    regApplyRange(fEl?fEl.value:'', tEl?tEl.value:'', regType, 'release');
+  }
+  else if(a==='presetM'){
+    const ds=regDays(); if(ds.length){ regType='M'; regApplyRange(ds[0].iso, ds[ds.length-1].iso, 'M', 'hold'); }
+  }
+  else if(a==='presetE'){
+    const ds=regDays(); if(ds.length){ regType='E'; regApplyRange(ds[0].iso, ds[ds.length-1].iso, 'E', 'hold'); }
+  }
 }
+
+async function regApplyRange(fromIso, toIso, type, mode){
+  if(!regMe){ regMsg={msg:'Hãy chọn tên của bạn trước.',type:'warn'}; regRender(); return; }
+  if(regBusy||regInflight>0){ regMsg={msg:'Đang lưu thao tác trước, vui lòng đợi xong.',type:'warn'}; regRender(); return; }
+  const days=regDays(), people=regPeople(), max=regMax(people.length), me=regMe;
+  let i1=days.findIndex(d=>d.iso===fromIso), i2=days.findIndex(d=>d.iso===toIso);
+  if(i1<0) i1=0;
+  if(i2<0) i2=days.length-1;
+  if(i1>i2){ const tmp=i1; i1=i2; i2=tmp; }
+  const slice=days.slice(i1, i2+1);
+  if(!slice.length) return;
+  window._regRF=slice[0].iso; window._regRT=slice[slice.length-1].iso;
+
+  const lblRange=offLbl(slice[0].iso)+' → '+offLbl(slice[slice.length-1].iso);
+  if(!confirm((mode==='release'?'Bỏ đăng ký':'Đăng ký '+type)+' cho khoảng '+lblRange+' ('+slice.length+' ngày)?')) return;
+
+  let applied=0, skippedLocked=0, skippedFull=0, skippedSame=0;
+  if(!regLive()){
+    slice.forEach(d=>{
+      const date=d.iso;
+      if(regOk.has(date)){ skippedLocked++; return; }
+      if(mode==='release'){
+        if(regSel.has(date)){ regSel.delete(date); applied++; } else skippedSame++;
+      } else {
+        const on=regRemote.filter(r=>r.date===date&&r.id!==me);
+        if(offDayFull(on,type,max)){ skippedFull++; return; }
+        regSel.set(date,type); applied++;
+      }
+    });
+    regMsg={msg:(mode==='release'?'Đã bỏ ':'Đã chọn '+type+' cho ')+'<b>'+applied+'</b> ngày ('+lblRange+')'+(skippedLocked?' · bỏ qua '+skippedLocked+' ngày đã duyệt':'')+(skippedFull?' · bỏ qua '+skippedFull+' ngày đã đủ người':'')+'. Bấm <b>Gửi đăng ký</b> để hoàn tất.',type:applied?'ok':'warn'};
+    regRender(); return;
+  }
+
+  regBusy=true;
+  for(let idx=0; idx<slice.length; idx++){
+    const date=slice[idx].iso;
+    if(regOk.has(date)){ skippedLocked++; continue; }
+    if(mode==='release'){
+      if(!regSel.has(date)){ skippedSame++; continue; }
+      const op={kind:'release',id:me,date,type:regSel.get(date)||type,ts:Date.now()};
+      regOps.push(op); regInflight++;
+      regMsg={msg:'Đang bỏ đăng ký '+(idx+1)+'/'+slice.length+' ('+offLbl(date)+')…',type:'hint'};
+      regPickMine(); regRender();
+      await regSend(op,people,max,0);
+      applied++;
+    } else {
+      const on=regRemote.filter(r=>r.date===date&&r.id!==me);
+      if(offDayFull(on,type,max)){ skippedFull++; continue; }
+      if(regSel.get(date)===type){ skippedSame++; continue; }
+      const op={kind:'hold',id:me,date,type,ts:Date.now()};
+      regOps.push(op); regInflight++;
+      regMsg={msg:'Đang lưu ca '+type+' '+(idx+1)+'/'+slice.length+' ('+offLbl(date)+')…',type:'hint'};
+      regPickMine(); regRender();
+      await regSend(op,people,max,0);
+      applied++;
+    }
+    if(idx<slice.length-1) await new Promise(res=>setTimeout(res,120));
+  }
+  regBusy=false;
+  regMsg={
+    msg:(mode==='release'?'Đã bỏ đăng ký ':'Đã đăng ký <b>'+type+'</b> cho ')+'<b>'+applied+'</b> ngày ('+lblRange+')'
+      +(skippedSame?' · '+skippedSame+' ngày giữ nguyên':'')
+      +(skippedLocked?' · '+skippedLocked+' ngày đã duyệt':'')
+      +(skippedFull?' · '+skippedFull+' ngày đã đủ chỗ':'')+'.',
+    type:applied?'ok':'warn'
+  };
+  regRender();
+}
+
 async function offGhPut(regs,y,m){
   const tok=getToken(); const path=offPath(y,m), key=y+'-'+(+m);
   for(let t=0;t<3;t++){
@@ -4871,6 +5065,266 @@ function openIcsModal(){
 document.getElementById('btnExport').onclick=openExportDialog;
 setInterval(offLiveTick,5000);
 if(/^#dangky=/.test(location.hash)) regInit(); else if(/^#nop=/.test(location.hash)) nopInit();
+</script>
+
+<div class="modal-bg" id="deleteRosterModal" style="display:none;align-items:center;justify-content:center;position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:999">
+  <div class="modal" role="dialog" aria-modal="true" style="background:var(--paper);border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.28)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3 style="margin:0;font-size:17px;color:#B91C1C">Xóa lịch nhanh · <span id="delMonthLbl">--/--</span></h3>
+      <button type="button" class="btn-action" id="delCloseBtn" style="padding:4px 10px">Đóng</button>
+    </div>
+    <p style="margin:6px 0 0;font-size:12px;color:var(--ink-soft)">Xóa xong sẽ <b>tự động cập nhật ngay lên GitHub</b> (yêu cầu đăng nhập admin và có Key).</p>
+    <div class="del-tabs" id="delTabs">
+      <button type="button" data-mode="person" class="active">Xóa cá nhân</button>
+      <button type="button" data-mode="dept">Xóa theo vị trí</button>
+      <button type="button" data-mode="all">Xóa cả tháng</button>
+    </div>
+    <div id="delPanePerson">
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="text" id="delSearch" placeholder="Tìm tên hoặc mã NV..." style="flex:1;border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:12.5px;background:var(--paper);color:var(--ink)">
+        <button type="button" class="btn-action" id="delSelAllPerson" style="font-size:11px">Chọn hết</button>
+        <button type="button" class="btn-action" id="delClearPerson" style="font-size:11px">Bỏ chọn</button>
+      </div>
+      <div class="del-list" id="delPersonList"></div>
+    </div>
+    <div id="delPaneDept" style="display:none">
+      <div class="del-list" id="delDeptList"></div>
+    </div>
+    <div id="delPaneAll" style="display:none">
+      <div class="del-warn">
+        <b>Cảnh báo:</b> Thao tác này sẽ xóa file lịch trực (<code>.xlsx</code>) của <b id="delAllMonthLbl">tháng đang chọn</b> trên GitHub.<br>
+        Mọi dữ liệu phân ca của tháng này trên web sẽ trống cho đến khi bạn upload lại file mới.
+      </div>
+      <div class="del-ok-note">
+        <b>An toàn dữ liệu:</b> Dữ liệu <b>Đăng ký off</b> (<code>data/dangky-off</code>) và danh sách nhân viên PQC đã lưu trên máy chủ vẫn được <b>giữ nguyên</b>, không bị mất.
+      </div>
+    </div>
+    <div id="delStatusMsg" style="font-size:12px;margin-top:10px;color:#B91C1C;min-height:16px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button type="button" class="btn-action" id="delCancelBtn">Hủy</button>
+      <button type="button" class="btn-action danger-solid" id="delConfirmBtn">Xóa & cập nhật GitHub</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Xóa lịch nhanh (Cá nhân / Vị trí / Toàn bộ tháng) + Tự đồng bộ GitHub ===== */
+(function(){
+  const escapeHtml = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let delMode = 'person';
+  const modal = document.getElementById('deleteRosterModal');
+  const openBtn = document.getElementById('btnDeleteRoster');
+  const tabs = document.getElementById('delTabs');
+  const panePerson = document.getElementById('delPanePerson');
+  const paneDept = document.getElementById('delPaneDept');
+  const paneAll = document.getElementById('delPaneAll');
+  const searchEl = document.getElementById('delSearch');
+  const personList = document.getElementById('delPersonList');
+  const deptList = document.getElementById('delDeptList');
+  const statusMsg = document.getElementById('delStatusMsg');
+  const confirmBtn = document.getElementById('delConfirmBtn');
+  const pickedPersons = new Set();
+  const pickedDepts = new Set();
+
+  function curYM(){
+    const y = +document.getElementById('selYear').value;
+    const m = +document.getElementById('selMonth').value;
+    return { y, m, mm: String(m).padStart(2,'0') };
+  }
+  function renderPersonList(){
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const list = EMP.filter(e => {
+      if(!q) return true;
+      return String(e.name||'').toLowerCase().includes(q) || String(e.id||'').toLowerCase().includes(q) || String(e.dept||'').toLowerCase().includes(q);
+    });
+    if(!list.length){
+      personList.innerHTML = '<div style="padding:14px;text-align:center;color:var(--ink-soft);font-size:12px">Không có nhân viên nào phù hợp.</div>';
+      return;
+    }
+    personList.innerHTML = list.map(e => {
+      const k = empKey(e);
+      const dname = (DEPTS[e.dept] && DEPTS[e.dept].name) || e.dept || '';
+      const chk = pickedPersons.has(k) ? 'checked' : '';
+      return `<label class="del-row"><input type="checkbox" data-pk="${escapeHtml(k)}" ${chk}><span><b>${escapeHtml(e.name)}</b> <small style="color:var(--ink-soft)">${escapeHtml(e.id||'')}</small></span><span class="del-badge">${escapeHtml(dname)}</span></label>`;
+    }).join('');
+  }
+  function renderDeptList(){
+    const counts = {};
+    EMP.forEach(e => { counts[e.dept] = (counts[e.dept]||0) + 1; });
+    const keys = Object.keys(counts);
+    if(!keys.length){
+      deptList.innerHTML = '<div style="padding:14px;text-align:center;color:var(--ink-soft);font-size:12px">Tháng này chưa có lịch để xóa theo vị trí.</div>';
+      return;
+    }
+    deptList.innerHTML = keys.map(dk => {
+      const dname = (DEPTS[dk] && DEPTS[dk].name) || dk;
+      const chk = pickedDepts.has(dk) ? 'checked' : '';
+      return `<label class="del-row"><input type="checkbox" data-dk="${escapeHtml(dk)}" ${chk}><span><b>${escapeHtml(dname)}</b></span><span class="del-badge">${counts[dk]} NV</span></label>`;
+    }).join('');
+  }
+  function setMode(mode){
+    delMode = mode;
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    panePerson.style.display = mode === 'person' ? '' : 'none';
+    paneDept.style.display = mode === 'dept' ? '' : 'none';
+    paneAll.style.display = mode === 'all' ? '' : 'none';
+    statusMsg.textContent = '';
+    if(mode === 'person') renderPersonList();
+    if(mode === 'dept') renderDeptList();
+  }
+  function openModal(){
+    if(!requireLogin('Đăng nhập admin để xóa lịch.')) return;
+    if(!getToken()){ openTokenModal('Cần Key GitHub để xóa và tự động cập nhật lịch trên máy chủ.'); return; }
+    if(ghBusy){ setBanner('⏳ Đang lưu lịch khác — đợi xong rồi thử lại.','err'); return; }
+    const { y, mm } = curYM();
+    document.getElementById('delMonthLbl').textContent = mm + '/' + y;
+    document.getElementById('delAllMonthLbl').textContent = 'Tháng ' + mm + '/' + y;
+    pickedPersons.clear();
+    pickedDepts.clear();
+    searchEl.value = '';
+    statusMsg.textContent = '';
+    setMode(EMP.length ? 'person' : 'all');
+    modal.style.display = 'flex';
+  }
+  function closeModal(){ modal.style.display = 'none'; }
+
+  async function deleteMonthFilesOnGithub(y, m){
+    const tok = getToken();
+    const folder = monthFolder(y, m);
+    const files = await listGithubDir(folder);
+    const xlsxFiles = Array.isArray(files) ? files.filter(f => f.type === 'file' && /\.xlsx?$/i.test(f.name)) : [];
+    if(!xlsxFiles.length && currentGhFile && currentGhFile.path){
+      xlsxFiles.push({ path: currentGhFile.path, sha: currentGhFile.sha, name: currentGhFile.name });
+    }
+    if(!xlsxFiles.length) return 0;
+    let deletedCount = 0;
+    for(const f of xlsxFiles){
+      let sha = f.sha;
+      if(!sha){
+        const meta = await fetch(`${GH.apiBase}/${f.path}?ref=${GH.branch}&t=${Date.now()}`, {
+          cache:'no-store',
+          headers:{ 'Accept':'application/vnd.github+json', 'Authorization':'Bearer '+tok }
+        });
+        if(meta.ok){ const j = await ghJsonSafe(meta); sha = j.sha; }
+      }
+      if(!sha) continue;
+      const res = await fetch(`${GH.apiBase}/${f.path}`, {
+        method:'DELETE',
+        headers:{
+          'Accept':'application/vnd.github+json',
+          'Authorization':'Bearer '+tok,
+          'Content-Type':'application/json'
+        },
+        body: JSON.stringify({
+          message: `Delete roster ${String(m).padStart(2,'0')}/${y} (${f.name}) from web`,
+          sha,
+          branch: GH.branch
+        })
+      });
+      if(!res.ok){
+        const txt = await res.text();
+        throw new Error('Xóa file '+f.name+' lỗi HTTP '+res.status+': '+txt.slice(0,160));
+      }
+      deletedCount++;
+    }
+    return deletedCount;
+  }
+
+  async function executeQuickDelete(){
+    const { y, m, mm } = curYM();
+    const tok = getToken();
+    if(!tok){ statusMsg.textContent = 'Thiếu Key GitHub — hãy bấm nút Key để cài.'; return; }
+
+    let deleteAll = (delMode === 'all');
+    let nextEmp = EMP.slice();
+    let label = '';
+
+    if(delMode === 'person'){
+      if(!pickedPersons.size){ statusMsg.textContent = 'Hãy chọn ít nhất 1 nhân viên cần xóa.'; return; }
+      nextEmp = EMP.filter(e => !pickedPersons.has(empKey(e)));
+      label = pickedPersons.size + ' nhân viên';
+    } else if(delMode === 'dept'){
+      if(!pickedDepts.size){ statusMsg.textContent = 'Hãy chọn ít nhất 1 vị trí (bộ phận) cần xóa.'; return; }
+      nextEmp = EMP.filter(e => !pickedDepts.has(e.dept));
+      const names = Array.from(pickedDepts).map(d => (DEPTS[d]&&DEPTS[d].name)||d).join(', ');
+      label = 'vị trí ' + names;
+    } else {
+      label = 'toàn bộ lịch tháng ' + mm + '/' + y;
+    }
+
+    if(!deleteAll && nextEmp.length === 0){
+      deleteAll = true;
+      label += ' (toàn bộ NV đã hết → xóa hẳn file lịch tháng ' + mm + '/' + y + ')';
+    }
+
+    if(!confirm('Xác nhận xóa ' + label + ' và tự động cập nhật lên GitHub?')) return;
+
+    confirmBtn.disabled = true;
+    statusMsg.style.color = 'var(--ink-soft)';
+    statusMsg.textContent = 'Đang xóa và cập nhật GitHub…';
+
+    try{
+      if(deleteAll){
+        setGhBusy(true, 'Đang xóa lịch tháng…');
+        const cnt = await deleteMonthFilesOnGithub(y, m);
+        EMP = [];
+        currentGhFile = null;
+        activeDept = 'ALL';
+        setGhBusy(false);
+        renderAll();
+        closeModal();
+        setBanner(cnt > 0
+          ? `✅ Đã xóa toàn bộ lịch tháng <b>${mm}/${y}</b> (${cnt} file trên GitHub). Dữ liệu <b>Đăng ký off</b> vẫn được giữ nguyên.`
+          : `Tháng <b>${mm}/${y}</b> không còn file lịch nào trên GitHub — đã làm trống giao diện.`, 'ok');
+        startPagesCooldown(PAGES_COOLDOWN_MS);
+        try{ icsSync(true); }catch(e){}
+      } else {
+        const removed = EMP.length - nextEmp.length;
+        EMP = nextEmp.map((e, i) => ({ ...e, key: i }));
+        if(activeDept !== 'ALL' && !EMP.some(e => e.dept === activeDept)) activeDept = 'ALL';
+        renderAll();
+        closeModal();
+        setBanner(`Đã xóa ${removed} NV (${label}) — đang tự động lưu lịch mới lên GitHub…`, '');
+        await saveToGitHub();
+      }
+    }catch(err){
+      setGhBusy(false);
+      statusMsg.style.color = '#B91C1C';
+      statusMsg.textContent = 'Lỗi: ' + (err.message || err);
+      setBanner('Xóa lịch thất bại: ' + (err.message || err), 'err');
+    }finally{
+      confirmBtn.disabled = false;
+      updateSyncUI();
+    }
+  }
+
+  if(openBtn) openBtn.addEventListener('click', openModal);
+  document.getElementById('delCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('delCancelBtn').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
+  searchEl.addEventListener('input', renderPersonList);
+  personList.addEventListener('change', e => {
+    if(e.target.dataset.pk){
+      if(e.target.checked) pickedPersons.add(e.target.dataset.pk);
+      else pickedPersons.delete(e.target.dataset.pk);
+    }
+  });
+  deptList.addEventListener('change', e => {
+    if(e.target.dataset.dk){
+      if(e.target.checked) pickedDepts.add(e.target.dataset.dk);
+      else pickedDepts.delete(e.target.dataset.dk);
+    }
+  });
+  document.getElementById('delSelAllPerson').addEventListener('click', () => {
+    personList.querySelectorAll('input[data-pk]').forEach(inp => { inp.checked = true; pickedPersons.add(inp.dataset.pk); });
+  });
+  document.getElementById('delClearPerson').addEventListener('click', () => {
+    personList.querySelectorAll('input[data-pk]').forEach(inp => { inp.checked = false; });
+    pickedPersons.clear();
+  });
+  confirmBtn.addEventListener('click', executeQuickDelete);
+})();
 </script>
 </body>
 </html>
