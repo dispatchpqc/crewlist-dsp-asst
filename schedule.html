@@ -1080,6 +1080,13 @@ body{background:#FBF8F2}
 @media(max-width:480px){.xl-opts{grid-template-columns:1fr}}
 
 
+
+.rc.sel.soft{border-style:dashed !important;opacity:.9;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.rc .rk.me.soft{background:rgba(245,163,0,.22);color:#7A4E00;border:1px dashed #D98600}
+.rc .rk.me.hard{background:rgba(210,32,43,.14);color:#991B1B;border:1px solid #DC2626}
+.rg-keybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11px;color:#6B5B4C;margin:8px 0 2px;padding:7px 10px;border-radius:9px;background:#FFFBF2;border:1px solid #EFE0C4}
+.rg-keybar b{display:inline-flex;align-items:center;gap:4px}
+
 /* ===== Quick Date-Range Registration ===== */
 .rg-range{margin-top:12px;padding:11px 12px;border-radius:11px;background:#FFF8EB;border:1px solid #F1DFBE}
 .rg-range .rr-title{font-size:11.5px;font-weight:800;color:#7A4E00;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -3375,39 +3382,51 @@ function offSplitFixedAndPref(ids, regs, D){
 function offPreScheduleSoftPrefs(ids, fixed, pref, out, st, D, put, isW, jit, targetH){
   const wishIds = ids.filter(id=>Object.keys(pref[id]||{}).length>0);
   if(!wishIds.length) return;
-  wishIds.forEach((id, wIdx)=>{
+  wishIds.forEach((id)=>{
     let i=0;
     while(i<D){
       const t=pref[id][i];
       if(!t){ i++; continue; }
       let j=i+1;
       while(j<D && pref[id][j]===t) j++;
-      // Khối [i .. j-1] đều ưu tiên ca t: xếp ngẫu nhiên cụm làm 2–4 ngày, nghỉ 1–2 ngày
+      const blockLen = j - i;
+      const hCost = (typeof SHIFT_HOURS!=='undefined' && SHIFT_HOURS[t]) ? SHIFT_HOURS[t] : 12;
+      // Cân giờ công CHẶT: tuyệt đối không để dư giờ khi đăng ký nguyên tháng (VD: 208/12 = tối đa 17 ca E = 204h)
+      const remainH = Math.max(0, targetH - st[id].h);
+      const maxByHours = Math.floor(remainH / hCost);
+      const propShifts = blockLen >= 20
+        ? maxByHours
+        : Math.max(1, Math.min(maxByHours, Math.round((blockLen / D) * (targetH / hCost))));
+      let placed = 0;
+
+      // Xếp ngẫu nhiên từng cụm 2–4 ngày làm, xen kẽ 1–2 ngày nghỉ (có kiểm tra E->M và <=6 ngày liên tiếp)
       let cur=i, blockIdx=0;
-      while(cur<j){
-        // Độ dài cụm làm ngẫu nhiên: 2, 3 hoặc 4 ngày (phụ thuộc offSeed để «Xếp lại» đổi mẫu mới)
+      while(cur<j && placed<propShifts){
         const rWork = jit(id, cur, 'wlen'+blockIdx);
         const workLen = rWork < 0.30 ? 2 : (rWork < 0.72 ? 3 : 4);
-        for(let k=0; k<workLen && cur<j; k++, cur++){
+        for(let k=0; k<workLen && cur<j && placed<propShifts; k++, cur++){
           if(fixed[id][cur] || out[id][cur]) continue;
-          const hCost = (typeof SHIFT_HOURS!=='undefined' && SHIFT_HOURS[t]) ? SHIFT_HOURS[t] : 8;
-          if(st[id].h + hCost > targetH + 8) continue;
+          if(st[id].h + hCost > targetH) continue;
           if(t==='M' && cur>0 && out[id][cur-1]==='E') continue;
-          // Kiểm tra không quá 6 ngày làm liên tiếp
+          if(t==='E' && cur<D-1 && out[id][cur+1]==='M') continue;
           let cons=0;
           for(let p=cur-1; p>=0 && isW(out[id][p]); p--) cons++;
           if(cons>=6) break;
           put(id, cur, t);
-          fixed[id][cur] = t; // khóa lại để bước xếp người còn lại không ghi đè
+          fixed[id][cur] = t;
+          placed++;
         }
-        // Nghỉ xen kẽ ngẫu nhiên 1 hoặc 2 ngày
         const rOff = jit(id, cur, 'olen'+blockIdx);
-        const offLen = rOff < 0.45 ? 2 : 1;
+        const offLen = (blockLen >= 20 ? (rOff < 0.65 ? 2 : 1) : (rOff < 0.45 ? 2 : 1));
         for(let k=0; k<offLen && cur<j; k++, cur++){
           if(fixed[id][cur] || out[id][cur]) continue;
-          fixed[id][cur] = 'OFF'; // giữ ngày nghỉ trong khối này để không bị nhét ca khác vào
+          fixed[id][cur] = 'OFF';
         }
         blockIdx++;
+      }
+      // Nếu còn ngày trống trong khối đã đủ giờ (VD: chọn nguyên tháng E và đã đạt 17 ca = 204h) → đánh dấu OFF để không bị nhét thêm ca làm dư giờ
+      for(let k=i; k<j; k++){
+        if(!fixed[id][k] && !out[id][k]) fixed[id][k] = 'OFF';
       }
       i=j;
     }
@@ -3434,14 +3453,19 @@ function offAutoPlanMulti(){
     else if(avail.length===1&&!fx.length){ put(avail[0],i,'C9'); used.add(avail[0]); }   // chỉ còn 1 người → bắt buộc C9
     else {
       let m=null, e=null;
+      const prevIsE=(id,day)=>day>0 && out[id][day-1]==='E';
+      const nextIsM=(id,day)=>day<D-1 && out[id][day+1]==='M';
+      const realCons=(id,day)=>{ let c=0; for(let p=day-1; p>=0 && isW(out[id][p]); p--) c++; return c; };
       if(needM){
-        let cm=avail.filter(id=>st[id].last!=='E'&&st[id].consec<6);
-        if(!cm.length) cm=avail.filter(id=>st[id].last!=='E');
+        let cm=avail.filter(id=>!prevIsE(id,i) && realCons(id,i)<6);
+        if(!cm.length) cm=avail.filter(id=>!prevIsE(id,i));
         if(!cm.length){ cm=avail.slice(); warns.push('Ngày '+lbl+': buộc xếp M ngay sau ca E.'); }
         cm.sort((a,b)=>score(a,'M')-score(b,'M')); m=cm[0];
       }
       if(needE){
-        let ce=avail.filter(id=>id!==m&&st[id].consec<6); if(!ce.length) ce=avail.filter(id=>id!==m);
+        let ce=avail.filter(id=>id!==m && !nextIsM(id,i) && realCons(id,i)<6);
+        if(!ce.length) ce=avail.filter(id=>id!==m && !nextIsM(id,i));
+        if(!ce.length) ce=avail.filter(id=>id!==m);
         ce.sort((a,b)=>score(a,'E')-score(b,'E')); e=ce[0];
       }
       if(m){ put(m,i,'M'); used.add(m); } if(e){ put(e,i,'E'); used.add(e); }
@@ -3461,6 +3485,7 @@ function offAutoPlanMulti(){
       for(let i=0;i<D;i++){
         const c=out[id][i]; if(fixed[id][i]||(c!==''&&c!=='NL')) continue;
         if(i>0&&out[id][i-1]==='E') continue;            // E rồi thì hôm sau không M
+        if(totalOf(id)+(SHIFT_HOURS.M||12)>TARGET_HOURS) continue; // không vượt giờ kế hoạch
         if(runWith(id,i)>6) continue;
         const key=workersOn(i)+jit(id,i,'f')*0.9;
         if(!best||key<best.key) best={i,key};
@@ -4216,14 +4241,27 @@ function regRender(){
   const idx=id=>Math.max(0,people.findIndex(x=>empKey(x)===id)), who=id=>people.find(x=>empKey(x)===id);
   const av=(r,k)=>{ const e=who(r.id), nme=e?e.name:'?'; return '<i class="av '+(r.st==='ok'?'ok':'pend')+'"'+(r.type!=='OFF'?' data-t="'+r.type+'"':'')+' style="--c:'+REG_AV[idx(r.id)%REG_AV.length]+'" title="'+nme+' · '+(r.st==='ok'?'đã duyệt':'chờ duyệt')+(r.type==='SN'?' · SN':'')+'">'+regIni(nme)+'</i>'; };
   const WK={T2:0,T3:1,T4:2,T5:3,T6:4,T7:5,CN:6}; let cells='<span></span>'.repeat(WK[days[0].wk]||0);
+  const softSet=new Set();
+  (function(){
+    const WISH={M:1,E:1,C9:1,HC:1};
+    let i=0;
+    while(i<days.length){
+      const t=regSel.get(days[i].iso);
+      if(!t||!WISH[t]){ i++; continue; }
+      let j=i+1;
+      while(j<days.length && regSel.get(days[j].iso)===t) j++;
+      if(j-i>=4){ for(let k=i;k<j;k++) softSet.add(days[k].iso); }
+      i=j;
+    }
+  })();
   days.forEach(d=>{
     const on=byDate[d.iso]||[], onL=offLeaveOn(on), sel=regSel.has(d.iso), type=regSel.get(d.iso);
     const cnt=onL.length+(sel&&offIsLeave(type)?1:0), fullL=onL.length>=max&&!(sel&&offIsLeave(type)), blocked=offDayFull(on,regType,max)&&!sel;
     const shown=on.slice(0,3).map(av).join('')+(on.length>3?'<i class="av more">+'+(on.length-3)+'</i>':'');
-    const mark=sel?'<span class="rk me">'+(regOk.has(d.iso)?'✓ ':'')+type+'</span>':(fullL?'<span class="rk full">Đủ</span>':'');
+    const isSoft=sel&&softSet.has(d.iso); const mark=sel?'<span class="rk me '+(isSoft?'soft':'hard')+'">'+(regOk.has(d.iso)?'✓ ':(isSoft?'~ ':'📌 '))+type+'</span>':(fullL?'<span class="rk full">Đủ</span>':'');
     const cap=Array.from({length:max},(_,k)=>'<u class="'+(k<cnt?'on':'')+'"></u>').join('');
     const tip=blocked?offFullMsgT(on,regType,people):(d.wk+' '+d.d+'/'+d.m);
-    cells+='<button type="button" class="rc'+(sel?' sel t-'+type:'')+(blocked?' full':'')+(d.sun||d.hol?' hol':'')+'" data-date="'+d.iso+'" title="'+tip.replace(/"/g,'&quot;')+'"><span class="rd"><b>'+d.d+'</b>'+(d.d===1?'<small>/'+d.m+'</small>':'')+mark+'</span><span class="rv">'+shown+'</span><span class="cap">'+cap+'</span></button>';
+    const tip2=sel?(isSoft?(d.wk+' '+d.d+'/'+d.m+' · Khoảng random ưu tiên '+type+' (có xen kẽ nghỉ)'):(d.wk+' '+d.d+'/'+d.m+' · Cố định cứng '+type)):tip; cells+='<button type="button" class="rc'+(sel?' sel t-'+type+(isSoft?' soft':' hard'):'')+(blocked?' full':'')+(d.sun||d.hol?' hol':'')+'" data-date="'+d.iso+'" title="'+tip2.replace(/"/g,'&quot;')+'"><span class="rd"><b>'+d.d+'</b>'+(d.d===1?'<small>/'+d.m+'</small>':'')+mark+'</span><span class="rv">'+shown+'</span><span class="cap">'+cap+'</span></button>';
   });
   const n=regSel.size;
   let body;
@@ -4235,7 +4273,7 @@ function regRender(){
      +'</div><div class="rg-type"><span class="rg-lab">Bạn muốn đăng ký gì?</span>'+offTypePicker(regType)+'<p class="tp-hint">'+offHint(regType,max,people.length)+'</p>'+(offAllowed().length<8?'<p class="tp-warn">Máy chủ đăng ký off đang là bản cũ nên tạm chỉ đăng ký được OFF và SN. Hãy báo admin cập nhật.</p>':'')+'</div>'
      +(function(){const fDef=window._regRF||days[0].iso, tDef=window._regRT||days[days.length-1].iso;const opts=(sel)=>days.map(d=>'<option value="'+d.iso+'"'+(d.iso===sel?' selected':'')+'>'+String(d.d).padStart(2,'0')+'/'+String(d.m).padStart(2,'0')+' ('+d.wk+')</option>').join('');return '<div class="rg-range">'+'<div class="rr-title"><span>Chọn nhanh theo khoảng ngày / nguyên tháng</span><span style="display:flex;gap:5px;flex-wrap:wrap">'+'<button type="button" class="rr-btn m" data-act="presetM">Sáng nguyên tháng (M)</button>'+'<button type="button" class="rr-btn e" data-act="presetE">Tối/Đêm nguyên tháng (E)</button>'+'</span></div>'+'<div class="rr-row"><span style="font-size:11.5px;color:#6B5B4C;font-weight:700">Từ</span><select id="regRangeFrom">'+opts(fDef)+'</select>'+'<span style="font-size:11.5px;color:#6B5B4C;font-weight:700">đến</span><select id="regRangeTo">'+opts(tDef)+'</select>'+'<button type="button" class="rr-btn pri" data-act="applyrange">Áp dụng ca '+regType+'</button>'+'<button type="button" class="rr-btn" data-act="clearrange">Bỏ khoảng này</button></div>'+'<div class="rr-hint">Ví dụ chọn ca <b>E</b> từ ngày <b>01</b> đến <b>15</b>: khi bấm <b>Xếp lịch thử</b>, hệ thống sẽ <b>xếp ngẫu nhiên trước</b> cho bạn đúng ca <b>E</b> trong khoảng 01 → 15 có xen kẽ ngày nghỉ (VD: <i>1 E, 2 E, 3 E, 4 OFF, 5 OFF, 6 E…</i>), rồi mới xếp cho các nhân viên còn lại.</div>'+'</div>';})()+legend+'</section>'
      +'<div class="rg-note '+(regMsg?regMsg.type:'hint')+'">'+(regMsg?regMsg.msg:'Mỗi ngày tối đa <b>'+max+'/'+people.length+'</b> người off · vòng nét đứt = chờ duyệt, nền đặc = đã duyệt.')+'</div>'
-     +'<section class="rg-cal"><div class="rg-wk">'+['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<span'+(x==='CN'?' class="sun"':'')+'>'+x+'</span>').join('')+'</div><div class="rg-grid">'+cells+'</div></section>'
+     +'<div class="rg-keybar"><b><span class="rk me hard" style="padding:1px 6px;border-radius:6px">📌 E</span> Chọn lẻ = Cố định cứng đúng ngày</b><b><span class="rk me soft" style="padding:1px 6px;border-radius:6px">~ E</span> Khoảng ≥4 ngày = Random ưu tiên (có nghỉ xen kẽ & cân giờ công)</b></div>'+'<section class="rg-cal"><div class="rg-wk">'+['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<span'+(x==='CN'?' class="sun"':'')+'>'+x+'</span>').join('')+'</div><div class="rg-grid">'+cells+'</div></section>'
      +(regLive()?'<div class="rg-bar"><div><b>'+n+'</b> ngày đã giữ chỗ · tự lưu</div><button type="button" class="rg-btn primary" data-act="finish"'+(regBusy||regInflight>0||!regMe?' disabled':'')+'>'+(regBusy||regInflight>0?'Đang lưu…':'Hoàn tất')+'</button></div>':'<div class="rg-bar"><div><b>'+n+'</b> ngày đã chọn</div><button type="button" class="rg-btn primary" data-act="submit"'+(regBusy||!regMe?' disabled':'')+'>'+(regBusy?'Đang gửi…':'Gửi đăng ký')+'</button></div>');
   }
   el.innerHTML=head+body;
